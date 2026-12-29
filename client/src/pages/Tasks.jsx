@@ -27,6 +27,7 @@ import SelectInput from "../components/SelectInput";
 import SearchSelect from "../components/SearchSelect";
 import { deleteData, getData, postData, postOneData } from "../api/apiRequest";
 import { ToastError, ToastSuccess } from "../utils/toast";
+import { toArray } from "../utils/toArray";
 
 const taskSchema = Yup.object({
   title: Yup.string().required("Title is required"),
@@ -56,7 +57,7 @@ const Tasks = () => {
     queryKey: ["leads-all"],
     queryFn: async () => {
       const res = await getData("leads?limit=1000");
-      return res.data?.leads || [];
+      return toArray(res.data, "leads");
     },
   });
 
@@ -118,7 +119,7 @@ const Tasks = () => {
     setOpen(false);
   };
 
-  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const safeTasks = toArray(tasks);
   const filteredTasks = safeTasks.filter((t) => {
     const q = search.trim().toLowerCase();
     const matchesSearch =
@@ -251,11 +252,11 @@ const Tasks = () => {
     },
   ];
 
-  const leadOptions = (Array.isArray(leadsList) ? leadsList : []).map((l) => ({
+  const leadOptions = toArray(leadsList).map((l) => ({
     label: l.name,
     value: l._id,
   }));
-  const userOptions = (Array.isArray(users) ? users : []).map((u) => ({
+  const userOptions = toArray(users).map((u) => ({
     label: u.name,
     value: u._id,
   }));

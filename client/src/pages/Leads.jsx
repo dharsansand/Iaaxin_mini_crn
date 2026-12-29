@@ -27,6 +27,7 @@ import SelectInput from "../components/SelectInput";
 import SearchSelect from "../components/SearchSelect";
 import { deleteData, getData, postData, postOneData } from "../api/apiRequest";
 import { ToastError, ToastSuccess } from "../utils/toast";
+import { toArray } from "../utils/toArray";
 
 const leadSchema = Yup.object({
   name: Yup.string().required("Name is required"),
@@ -115,9 +116,10 @@ const Leads = () => {
     setOpen(false);
   };
 
-  const leads = Array.isArray(data?.leads) ? data.leads : [];
-  const totalPages = data?.totalPages || 1;
-  const totalCount = data?.total ?? leads.length;
+  const leadsPayload = data?.data && !Array.isArray(data.data) ? data.data : data;
+  const leads = toArray(leadsPayload, "leads");
+  const totalPages = leadsPayload?.totalPages || 1;
+  const totalCount = leadsPayload?.total ?? leads.length;
 
   const columns = [
     {
@@ -209,16 +211,14 @@ const Leads = () => {
     { label: "Contacted", value: "Contacted" },
     { label: "Lost", value: "Lost" },
   ];
-  const userOptions = (Array.isArray(users) ? users : []).map((u) => ({
+  const userOptions = toArray(users).map((u) => ({
     label: u.name,
     value: u._id,
   }));
-  const companyOptions = (Array.isArray(companies) ? companies : []).map(
-    (c) => ({
-      label: c.name,
-      value: c._id,
-    }),
-  );
+  const companyOptions = toArray(companies).map((c) => ({
+    label: c.name,
+    value: c._id,
+  }));
 
   return (
     <Box>

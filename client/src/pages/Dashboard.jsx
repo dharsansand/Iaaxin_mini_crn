@@ -30,11 +30,13 @@ export default function Dashboard() {
     retry: false,
   });
 
+  const dashboard = data?.data ?? data;
+
   const stats = [
     {
       title: "Total Leads",
       subtitle: "Active pipeline records",
-      value: data?.totalLeads ?? 0,
+      value: dashboard?.totalLeads ?? 0,
       icon: <PeopleAltRoundedIcon sx={{ fontSize: 28 }} />,
       color: "#4f46e5",
       bg: "#eef2ff",
@@ -43,7 +45,7 @@ export default function Dashboard() {
     {
       title: "Qualified Leads",
       subtitle: "Leads marked as Contacted",
-      value: data?.qualifiedLeads ?? 0,
+      value: dashboard?.qualifiedLeads ?? 0,
       icon: <VerifiedRoundedIcon sx={{ fontSize: 28 }} />,
       color: "#0ea5e9",
       bg: "#e0f2fe",
@@ -52,7 +54,7 @@ export default function Dashboard() {
     {
       title: "Tasks Due Today",
       subtitle: "Scheduled for today",
-      value: data?.tasksDueToday ?? 0,
+      value: dashboard?.tasksDueToday ?? 0,
       icon: <TodayRoundedIcon sx={{ fontSize: 28 }} />,
       color: "#f59e0b",
       bg: "#fef3c7",
@@ -61,7 +63,7 @@ export default function Dashboard() {
     {
       title: "Completed Tasks",
       subtitle: "Tasks marked as Done",
-      value: data?.completedTasks ?? 0,
+      value: dashboard?.completedTasks ?? 0,
       icon: <TaskAltRoundedIcon sx={{ fontSize: 28 }} />,
       color: "#10b981",
       bg: "#d1fae5",

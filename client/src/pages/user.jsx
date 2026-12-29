@@ -23,6 +23,7 @@ import OpenModel from "../components/OpenModel";
 import TextInput from "../components/TextInput";
 import { deleteData, getData, postData, postOneData } from "../api/apiRequest";
 import { ToastError, ToastSuccess } from "../utils/toast";
+import { toArray } from "../utils/toArray";
 
 const getUserSchema = (isEdit) =>
   Yup.object({
@@ -57,7 +58,7 @@ export default function User() {
     queryFn: async () => (await getData("users")).data,
   });
 
-  const safeUsers = Array.isArray(users) ? users : [];
+  const safeUsers = toArray(users);
   const totalPages = Math.ceil(safeUsers.length / limit) || 1;
   const currentPage = Math.min(page, totalPages);
   const paginatedUsers = safeUsers.slice(

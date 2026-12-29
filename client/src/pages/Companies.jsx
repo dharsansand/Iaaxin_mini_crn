@@ -35,6 +35,7 @@ import {
   postOneData,
 } from "../api/apiRequest";
 import { ToastError, ToastSuccess } from "../utils/toast";
+import { toArray } from "../utils/toArray";
 
 const companySchema = Yup.object({
   name: Yup.string().required("Company Name is required"),
@@ -110,7 +111,7 @@ const Companies = () => {
     setOpen(false);
   };
 
-  const safeCompanies = Array.isArray(companies) ? companies : [];
+  const safeCompanies = toArray(companies);
 
   const industries = [
     "All",
@@ -241,8 +242,8 @@ const Companies = () => {
     },
   ];
 
-  const companyInfo = viewData?.company;
-  const associatedLeads = Array.isArray(viewData?.leads) ? viewData.leads : [];
+  const companyInfo = viewData?.data?.company || viewData?.company;
+  const associatedLeads = toArray(viewData, "leads");
 
   return (
     <Box>
