@@ -14,9 +14,17 @@ import { CssBaseline, ThemeProvider } from "@mui/material";
 
 const queryClient = new QueryClient();
 
+const hasAuthSession = () =>
+  Boolean(
+    localStorage.getItem("accessToken") || localStorage.getItem("refreshToken"),
+  );
+
 const ProtectedRoute = ({ children }) => {
-  const token = localStorage.getItem("accessToken");
-  return token ? children : <Navigate to="/login" replace />;
+  return hasAuthSession() ? children : <Navigate to="/login" replace />;
+};
+
+const PublicRoute = ({ children }) => {
+  return hasAuthSession() ? <Navigate to="/dashboard" replace /> : children;
 };
 
 export default function App() {
@@ -27,7 +35,14 @@ export default function App() {
         <BrowserRouter>
           <ToastContainer position="top-right" autoClose={3000} />
           <Routes>
-            <Route path="/login" element={<Login />} />
+            <Route
+              path="/login"
+              element={
+                <PublicRoute>
+                  <Login />
+                </PublicRoute>
+              }
+            />
 
             <Route
               element={
@@ -39,12 +54,19 @@ export default function App() {
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/leads" element={<Leads />} />
               <Route path="/companies" element={<Companies />} />
-
               <Route path="/tasks" element={<Tasks />} />
               <Route path="/user" element={<User />} />
             </Route>
 
-            <Route path="*" element={<Navigate to="/login" replace />} />
+            <Route
+              path="*"
+              element={
+                <Navigate
+                  to={hasAuthSession() ? "/dashboard" : "/login"}
+                  replace
+                />
+              }
+            />
           </Routes>
         </BrowserRouter>
       </QueryClientProvider>

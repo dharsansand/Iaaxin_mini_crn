@@ -5,6 +5,17 @@ const api = axios.create({
   baseURL: config.apiUrl,
 });
 
+let refreshPromise = null;
+
+const clearAuthAndRedirect = () => {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("user");
+  if (window.location.pathname !== "/login") {
+    window.location.replace("/login");
+  }
+};
+
 api.interceptors.request.use((reqConfig) => {
   const token = localStorage.getItem("accessToken");
   if (token) {
@@ -13,7 +24,6 @@ api.interceptors.request.use((reqConfig) => {
   return reqConfig;
 });
 
-// Auto-refresh token on 401
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
@@ -21,27 +31,38 @@ api.interceptors.response.use(
 
     if (
       error.response?.status === 401 &&
+      originalRequest &&
       !originalRequest._retry &&
-      !originalRequest.url.includes("/login") &&
-      !originalRequest.url.includes("/refresh-token")
+      !originalRequest.url?.includes("/login") &&
+      !originalRequest.url?.includes("/refresh-token")
     ) {
       originalRequest._retry = true;
+
+      const refreshToken = localStorage.getItem("refreshToken");
+      if (!refreshToken) {
+        clearAuthAndRedirect();
+        return Promise.reject(error);
+      }
+
       try {
-        const refreshToken = localStorage.getItem("refreshToken");
-        const { data } = await axios.post(
-          `${config.apiUrl}/users/refresh-token`,
-          { refreshToken },
-        );
+        if (!refreshPromise) {
+          refreshPromise = axios
+            .post(`${config.apiUrl}/users/refresh-token`, { refreshToken })
+            .then(({ data }) => {
+              localStorage.setItem("accessToken", data.accessToken);
+              localStorage.setItem("refreshToken", data.refreshToken);
+              return data.accessToken;
+            })
+            .finally(() => {
+              refreshPromise = null;
+            });
+        }
 
-        localStorage.setItem("accessToken", data.accessToken);
-        localStorage.setItem("refreshToken", data.refreshToken);
-
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+        const newAccessToken = await refreshPromise;
+        originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
         return api(originalRequest);
       } catch (refreshError) {
-        localStorage.removeItem("accessToken");
-        localStorage.removeItem("refreshToken");
-        window.location.href = "/login";
+        clearAuthAndRedirect();
         return Promise.reject(refreshError);
       }
     }
