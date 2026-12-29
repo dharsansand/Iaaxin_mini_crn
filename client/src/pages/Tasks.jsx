@@ -118,7 +118,8 @@ const Tasks = () => {
     setOpen(false);
   };
 
-  const filteredTasks = tasks.filter((t) => {
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const filteredTasks = safeTasks.filter((t) => {
     const q = search.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -250,8 +251,14 @@ const Tasks = () => {
     },
   ];
 
-  const leadOptions = leadsList.map((l) => ({ label: l.name, value: l._id }));
-  const userOptions = users.map((u) => ({ label: u.name, value: u._id }));
+  const leadOptions = (Array.isArray(leadsList) ? leadsList : []).map((l) => ({
+    label: l.name,
+    value: l._id,
+  }));
+  const userOptions = (Array.isArray(users) ? users : []).map((u) => ({
+    label: u.name,
+    value: u._id,
+  }));
   const statusOptions = [
     { label: "Pending", value: "Pending" },
     { label: "Done", value: "Done" },

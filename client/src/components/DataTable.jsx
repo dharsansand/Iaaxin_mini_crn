@@ -18,6 +18,8 @@ const DataTable = ({
   loading = false,
   emptyText = "No records found.",
 }) => {
+  const safeData = Array.isArray(data) ? data : [];
+  const safeColumns = Array.isArray(columns) ? columns : [];
   return (
     <TableContainer
       component={Paper}
@@ -49,7 +51,7 @@ const DataTable = ({
         <Table>
           <TableHead>
             <TableRow>
-              {columns.map((col, idx) => (
+              {safeColumns.map((col, idx) => (
                 <TableCell key={col.dataIndex || col.title || idx}>
                   {col.title}
                 </TableCell>
@@ -57,10 +59,10 @@ const DataTable = ({
             </TableRow>
           </TableHead>
           <TableBody>
-            {data.length === 0 ? (
+            {safeData.length === 0 ? (
               <TableRow>
                 <TableCell
-                  colSpan={columns.length}
+                  colSpan={safeColumns.length}
                   align="center"
                   sx={{ py: 6, borderBottom: 0 }}
                 >
@@ -83,7 +85,7 @@ const DataTable = ({
                 </TableCell>
               </TableRow>
             ) : (
-              data.map((record, rowIdx) => (
+              safeData.map((record, rowIdx) => (
                 <TableRow
                   key={record._id || rowIdx}
                   hover
@@ -93,7 +95,7 @@ const DataTable = ({
                     "&:hover": { bgcolor: "#f8fafc" },
                   }}
                 >
-                  {columns.map((col, colIdx) => (
+                  {safeColumns.map((col, colIdx) => (
                     <TableCell key={col.dataIndex || col.title || colIdx}>
                       {col.render
                         ? col.render(record[col.dataIndex], record)

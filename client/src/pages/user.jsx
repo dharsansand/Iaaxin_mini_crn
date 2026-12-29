@@ -57,9 +57,10 @@ export default function User() {
     queryFn: async () => (await getData("users")).data,
   });
 
-  const totalPages = Math.ceil(users.length / limit) || 1;
+  const safeUsers = Array.isArray(users) ? users : [];
+  const totalPages = Math.ceil(safeUsers.length / limit) || 1;
   const currentPage = Math.min(page, totalPages);
-  const paginatedUsers = users.slice(
+  const paginatedUsers = safeUsers.slice(
     (currentPage - 1) * limit,
     currentPage * limit,
   );
@@ -228,7 +229,7 @@ export default function User() {
         <Box>
           <Typography variant="h4">Users</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-            Manage CRM team members and account access ({users.length} users)
+            Manage CRM team members and account access ({safeUsers.length} users)
           </Typography>
         </Box>
         <AddButton

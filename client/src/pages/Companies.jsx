@@ -110,16 +110,18 @@ const Companies = () => {
     setOpen(false);
   };
 
+  const safeCompanies = Array.isArray(companies) ? companies : [];
+
   const industries = [
     "All",
-    ...new Set(companies.map((c) => c.industry).filter(Boolean)),
+    ...new Set(safeCompanies.map((c) => c.industry).filter(Boolean)),
   ];
   const locations = [
     "All",
-    ...new Set(companies.map((c) => c.location).filter(Boolean)),
+    ...new Set(safeCompanies.map((c) => c.location).filter(Boolean)),
   ];
 
-  const filteredCompanies = companies.filter((c) => {
+  const filteredCompanies = safeCompanies.filter((c) => {
     const q = search.trim().toLowerCase();
     const matchesSearch =
       !q ||
@@ -240,7 +242,7 @@ const Companies = () => {
   ];
 
   const companyInfo = viewData?.company;
-  const associatedLeads = viewData?.leads || [];
+  const associatedLeads = Array.isArray(viewData?.leads) ? viewData.leads : [];
 
   return (
     <Box>

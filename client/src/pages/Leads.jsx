@@ -115,7 +115,7 @@ const Leads = () => {
     setOpen(false);
   };
 
-  const leads = data?.leads || [];
+  const leads = Array.isArray(data?.leads) ? data.leads : [];
   const totalPages = data?.totalPages || 1;
   const totalCount = data?.total ?? leads.length;
 
@@ -209,11 +209,16 @@ const Leads = () => {
     { label: "Contacted", value: "Contacted" },
     { label: "Lost", value: "Lost" },
   ];
-  const userOptions = users.map((u) => ({ label: u.name, value: u._id }));
-  const companyOptions = companies.map((c) => ({
-    label: c.name,
-    value: c._id,
+  const userOptions = (Array.isArray(users) ? users : []).map((u) => ({
+    label: u.name,
+    value: u._id,
   }));
+  const companyOptions = (Array.isArray(companies) ? companies : []).map(
+    (c) => ({
+      label: c.name,
+      value: c._id,
+    }),
+  );
 
   return (
     <Box>
