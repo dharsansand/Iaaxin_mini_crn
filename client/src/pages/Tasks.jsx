@@ -9,6 +9,7 @@ import {
   IconButton,
   InputAdornment,
   MenuItem,
+  Pagination,
   Paper,
   TextField,
   Tooltip,
@@ -40,6 +41,8 @@ const Tasks = () => {
   const [editData, setEditData] = useState(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
+  const [page, setPage] = useState(1);
+  const limit = 5;
 
   const currentUser = JSON.parse(localStorage.getItem("user") || "{}");
   const currentUserId = currentUser?.id || currentUser?._id;
@@ -124,6 +127,13 @@ const Tasks = () => {
     const matchesStatus = statusFilter === "All" || t.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
+
+  const totalPages = Math.ceil(filteredTasks.length / limit) || 1;
+  const currentPage = Math.min(page, totalPages);
+  const paginatedTasks = filteredTasks.slice(
+    (currentPage - 1) * limit,
+    currentPage * limit,
+  );
 
   const columns = [
     {
@@ -294,7 +304,10 @@ const Tasks = () => {
           placeholder="Search task title or lead..."
           size="small"
           value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          onChange={(e) => {
+            setSearch(e.target.value);
+            setPage(1);
+          }}
           slotProps={{
             input: {
               startAdornment: (
@@ -311,7 +324,10 @@ const Tasks = () => {
           label="Status"
           size="small"
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           sx={{ minWidth: 170 }}
         >
           {["All", "Pending", "Done"].map((st) => (
@@ -323,11 +339,21 @@ const Tasks = () => {
       </Paper>
 
       <DataTable
-        data={filteredTasks}
+        data={paginatedTasks}
         columns={columns}
         loading={isLoading}
         emptyText="No tasks found."
       />
+
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+        <Pagination
+          count={totalPages}
+          page={currentPage}
+          onChange={(_, value) => setPage(value)}
+          color="primary"
+          shape="rounded"
+        />
+      </Box>
 
       <Formik
         enableReinitialize

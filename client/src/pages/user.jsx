@@ -9,6 +9,7 @@ import {
   Chip,
   FormControlLabel,
   IconButton,
+  Pagination,
   Switch,
   Tooltip,
   Typography,
@@ -48,11 +49,20 @@ export default function User() {
   const [open, setOpen] = useState(false);
   const [editData, setEditData] = useState(null);
   const [passwordUser, setPasswordUser] = useState(null);
+  const [page, setPage] = useState(1);
+  const limit = 5;
 
   const { data: users = [], isLoading } = useQuery({
     queryKey: ["users"],
     queryFn: async () => (await getData("users")).data,
   });
+
+  const totalPages = Math.ceil(users.length / limit) || 1;
+  const currentPage = Math.min(page, totalPages);
+  const paginatedUsers = users.slice(
+    (currentPage - 1) * limit,
+    currentPage * limit,
+  );
 
   const saveMutation = useMutation({
     mutationFn: async (values) => {
@@ -231,11 +241,21 @@ export default function User() {
       </Box>
 
       <DataTable
-        data={users}
+        data={paginatedUsers}
         columns={columns}
         loading={isLoading}
         emptyText="No users found."
       />
+
+      <Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+        <Pagination
+          count={totalPages}
+          page={currentPage}
+          onChange={(_, value) => setPage(value)}
+          color="primary"
+          shape="rounded"
+        />
+      </Box>
 
       <Formik
         enableReinitialize
