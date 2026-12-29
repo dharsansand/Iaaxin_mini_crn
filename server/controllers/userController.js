@@ -3,6 +3,8 @@ import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
 import User from "../models/User.js";
 
+import { getAll, getById, deleteOne } from "./common_controllers.js";
+
 dotenv.config();
 
 const JWT_SECRET = process.env.JWT_SECRET_KEY;
@@ -11,6 +13,8 @@ const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET;
 if (!JWT_SECRET || !JWT_REFRESH_SECRET) {
   throw new Error("JWT secrets not defined in .env");
 }
+
+const HIDE = "-password -refreshToken";
 
 const generateTokens = (userId) => {
   const accessToken = jwt.sign({ id: userId }, JWT_SECRET, {
@@ -28,7 +32,12 @@ export const createUser = async (req, res) => {
     const exists = await User.findOne({ email: email.toLowerCase() });
     if (exists) return res.status(400).json({ message: "User already exists" });
 
-    const newUser = new User({ name, email, password, Active });
+    const newUser = new User({
+      name,
+      email: email.toLowerCase(),
+      password,
+      Active,
+    });
     const { accessToken, refreshToken } = generateTokens(newUser._id);
 
     newUser.refreshToken = refreshToken;
@@ -55,9 +64,9 @@ export const loginUser = async (req, res) => {
     if (!user) return res.status(404).json({ message: "User not found" });
 
     if (!user.Active) {
-      return res.status(403).json({
-        message: "Account is inactive. Please contact admin",
-      });
+      return res
+        .status(403)
+        .json({ message: "Account is inactive. Please contact admin" });
     }
 
     const isMatch = await bcrypt.compare(password, user.password);
@@ -79,6 +88,7 @@ export const loginUser = async (req, res) => {
     res.status(500).json({ error: err.message });
   }
 };
+
 export const refreshAccessToken = async (req, res) => {
   const { refreshToken } = req.body;
   if (!refreshToken) {
@@ -93,7 +103,7 @@ export const refreshAccessToken = async (req, res) => {
       refreshToken,
       isdelete: false,
     });
-    if (!user) {
+    if (!user || !user.Active) {
       return res.status(403).json({ message: "Invalid refresh token" });
     }
 
@@ -102,14 +112,9 @@ export const refreshAccessToken = async (req, res) => {
     user.refreshToken = tokens.refreshToken;
     await user.save();
 
-    res.json({
-      accessToken: tokens.accessToken,
-      refreshToken: tokens.refreshToken,
-    });
+    res.json(tokens);
   } catch (err) {
-    return res
-      .status(403)
-      .json({ message: "Expired or invalid refresh token" });
+    res.status(403).json({ message: "Expired or invalid refresh token" });
   }
 };
 
@@ -122,62 +127,33 @@ export const logoutUser = async (req, res) => {
   }
 };
 
-export const getUsers = async (req, res) => {
-  try {
-    const users = await User.find(
-      { isdelete: false },
-      "-password -refreshToken",
-    );
-    res.json(users);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
+export const getUsers = (req, res) =>
+  getAll(req, res, User, "", { createdAt: -1 }, HIDE);
 
-export const getUserById = async (req, res) => {
-  try {
-    const user = await User.findOne(
-      { _id: req.params.id, isdelete: false },
-      "-password -refreshToken",
-    );
-    if (!user) return res.status(404).json({ message: "User not found" });
-    res.json(user);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
+export const getUserById = (req, res) => getById(req, res, User, null, HIDE);
 
 export const updateUser = async (req, res) => {
   try {
     const { name, email, password, Active } = req.body;
-    const updatedData = { email, name, Active };
 
-    if (password) updatedData.password = password;
+    const user = await User.findOne({ _id: req.params.id, isdelete: false });
+    if (!user)
+      return res
+        .status(404)
+        .json({ success: false, message: "User not found" });
 
-    const user = await User.findByIdAndUpdate(req.params.id, updatedData, {
-      new: true,
-      select: "-password -refreshToken",
-    });
-    if (!user) return res.status(404).json({ message: "User not found" });
+    if (name !== undefined) user.name = name;
+    if (email !== undefined) user.email = email.toLowerCase();
+    if (Active !== undefined) user.Active = Active;
+    if (password) user.password = password;
+    await user.save();
 
-    res.json({ message: "User updated", user });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    const { password: _p, refreshToken: _r, ...data } = user.toObject();
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
-export const deleteUser = async (req, res) => {
-  try {
-    const user = await User.findByIdAndUpdate(
-      req.params.id,
-      { isdelete: true, refreshToken: null },
-      { new: true, select: "-password -refreshToken" },
-    );
-
-    if (!user) return res.status(404).json({ message: "User not found" });
-
-    res.json({ message: "User deleted (soft delete)", user });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-};
+export const deleteUser = (req, res) =>
+  deleteOne(req, res, User, { refreshToken: null });
