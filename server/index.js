@@ -9,6 +9,8 @@ import companyRoutes from "./routes/companyRoutes.js";
 import leadRoutes from "./routes/leadRoutes.js";
 import taskRoutes from "./routes/taskRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
+import allrunapi from "./routes/allrunapi.js";
+
 dotenv.config();
 
 const app = express();
@@ -53,6 +55,7 @@ app.use("/api/companies", companyRoutes);
 app.use("/api/leads", leadRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/alltimeapi", allrunapi);
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
