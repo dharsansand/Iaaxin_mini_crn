@@ -1,7 +1,13 @@
 import Company from "../models/Company.js";
 import Lead from "../models/Lead.js";
 
-import { create, getAll, updateById, deleteOne } from "./common_controllers.js";
+import {
+  create,
+  getAll,
+  updateById,
+  deleteOne,
+  getById,
+} from "./common_controllers.js";
 
 export const createCompany = (req, res) => {
   req.body.createdBy = req.userId;
